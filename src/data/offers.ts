@@ -321,70 +321,71 @@ export const offers: Offer[] = [
     },
   },
 
-  /* ── 4. Shopify Ecommerce Growth ─────────────────────────────────────── */
+  /* ── 4. Fractional CMO / marketing department in a box ───────────────── */
   {
-    slug: "shopify-growth",
-    key: "shopify_growth",
-    name: "Shopify Ecommerce Growth",
+    slug: "fractional-cmo",
+    key: "fractional_cmo",
+    name: "Fractional CMO",
     meta: {
-      title: "Shopify growth: every dashboard is green, orders are down",
+      title: "A fractional CMO and the marketing team behind them",
       description:
-        "For Shopify brands with flat orders. One reconciled number, a 12-month forecast, and paid, SEO, AI search and digital PR run as one system.",
+        "For owner-led businesses without a senior marketer. A fractional CMO owns the plan and the number, and one team runs paid, SEO, content, email and PR.",
     },
     hero: {
-      eyebrow: "Shopify Ecommerce Growth",
-      headingLead: "Every dashboard is green.",
-      headingAccent: "Orders are down.",
+      eyebrow: "Fractional CMO · Marketing department in a box",
+      headingLead: "A marketing leader,",
+      headingAccent: "and the team to execute.",
       description:
-        "For Shopify brands spending on Google and Meta with flat orders. We reconcile every platform against Shopify, forecast the next 12 months, then run paid, SEO, AI search, content and digital PR as one system.",
+        "For owner-led businesses without a senior marketer. A fractional CMO sets the strategy and owns the number. The team behind them runs the work: paid, SEO, content, email and PR, as one plan.",
     },
     problems: {
       heading: "Sound familiar?",
       items: [
-        "Google and Meta both take credit for the same order.",
-        "ROAS is up. Revenue is not.",
-        "Every budget meeting turns into an argument about whose number is right.",
+        "Marketing reports to you, and you don't have the time to lead it.",
+        "You've hired agencies and freelancers. Nobody owns the whole plan.",
+        "A full-time CMO is a hire you're not ready to make.",
       ],
     },
     proof: {
       eyebrow: "Proof",
-      leadBold: "TRIO Flatmount, a Shopify brand.",
-      lead: " Orders were running 23% below the prior year while four platforms reported four different numbers. We built one reconciled number, then moved the mix toward search.",
+      leadBold: "RapidGarden POS, specialty retail software.",
+      lead: " Growth was flat year over year and lead quality was inconsistent. We took over as fractional CMO and full execution partner, picked the highest-leverage vertical, and rebuilt the foundation.",
       stats: [
-        { value: "−23% → +48%", caption: "year-over-year order growth" },
-        { value: "~4×", caption: "search-attributed orders" },
-        { value: "+16%", caption: "transactions ahead of the forecast we sold" },
+        { value: "−55%", caption: "cost per lead" },
+        { value: "+157%", caption: "monthly qualified lead volume" },
+        { value: "+88%", caption: "form fills vs 2023" },
       ],
-      // No case study link: the TRIO page is still gated as "coming soon".
+      caseStudySlug: "rapid-garden",
+      caseStudyLabel: "Read the RapidGarden POS case study",
     },
     steps: {
       eyebrow: "How it works",
       items: [
         {
-          title: "Reconcile",
-          body: "Shopify, GA4, Google Ads, Meta and your post-purchase survey, brought into one channel-by-channel view of where orders come from.",
+          title: "Diagnose",
+          body: "We look at your numbers, your channels and your team, and find where growth is stuck.",
         },
         {
-          title: "Forecast",
-          body: "A 12-month model: orders by channel, where to invest, and the month it pays back.",
+          title: "Plan",
+          body: "A 90-day plan with a forecast: what to do first, what it should return, and the milestones we answer to.",
         },
         {
-          title: "Execute",
-          body: "Paid, SEO, AI search, content and digital PR run together. Budget steps up only when the prior month's numbers earn it.",
+          title: "Run",
+          body: "Your fractional CMO leads. One team executes across every channel. You see actuals against forecast every month.",
         },
       ],
     },
     entry: {
       free: {
         label: "Start here",
-        title: "Free 12-month growth forecast",
-        body: "We build your forecast before any commitment, so the first conversation is about your number, not our pitch.",
+        title: "Free 90-day marketing plan",
+        body: "We write your first 90 days before any commitment, so the first conversation is about your plan, not our pitch.",
         bullets: [
-          "Orders by channel, reconciled against Shopify",
-          "Where the next dollar should go",
-          "The month the investment pays back",
+          "The three priorities we'd start with",
+          "A forecast with the month it pays back",
+          "Milestones you can hold us to",
         ],
-        cta: "Show me my number",
+        cta: "Send me the plan",
       },
       month: ENTRY_MONTH,
       forecast: ENTRY_FORECAST,
@@ -392,9 +393,9 @@ export const offers: Offer[] = [
     closing: {
       eyebrow: "No charge, no commitment",
       heading: "Get your free",
-      headingAccent: " growth forecast.",
+      headingAccent: " 90-day plan.",
       description:
-        "Tell us your store and roughly what you spend on ads. We'll reply with next steps for your 12-month forecast.",
+        "Tell us about your business and who runs marketing today. We'll reply with next steps for your 90-day plan.",
     },
   },
 ];
