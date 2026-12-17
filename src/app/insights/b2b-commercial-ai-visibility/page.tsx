@@ -50,7 +50,7 @@ const HERO = {
     "New business in your industry comes in through a handshake, a referral, word of mouth. ",
   description_bold: "Or at least they used to.",
   description_tail:
-    " Now, more of your future clients and business partners ask ChatGPT, Perplexity and Google before they ever take a sales call. We earn the press, reviews and citations that make the answer you.",
+    " Now, more of your future clients and business partners ask ChatGPT, Perplexity and Google before they ever talk to you. We improve your site and web reputation so that the AI chat tools recommend you.",
   outcomes: 'Shorter sales cycles. Warmer pipeline. Fewer "who are you?" calls.',
   cta: { label: "Get Your AI Visibility Audit", href: CONTACT_HREF },
   trust: "Trusted by Professionals",
