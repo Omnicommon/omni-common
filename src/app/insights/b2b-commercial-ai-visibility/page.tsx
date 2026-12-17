@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 const CONTACT_HREF = "/#lets-chat";
 
 const HERO = {
-  eyebrow: "Digital PR + AI Brand Visibility",
+  eyebrow: "B2B / Commercial Brand Visibility",
   heading_line1: "Be the Brand",
   heading_line2: "AI Recommends",
   description_lead:
