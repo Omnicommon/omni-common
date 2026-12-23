@@ -1,11 +1,19 @@
 /* ──────────────────────────────────────────────────────────────────────────────
    Red-door sprint offers (GTM test, Dec 2026 to Feb 2027)
 
-   One landing page per offer, driven by this file. Every stat below is taken
-   from a case study already published in src/data/case-studies.ts, except the
-   AI Enablement offer, which has no client case study yet and uses a plain
-   list of what Omni Common runs internally. Claims need Ryan's sign-off
-   before these pages go live (plan task 22, "Claims and privacy pass").
+   One landing page per offer, driven by this file. Copy follows Ryan's GTM
+   flow map (page 2, "the stories"): one real story per offer, and a headline
+   that matches the emails. The earlier headline is kept as hero.original and
+   shows with ?hero=original.
+
+   Stats come from case studies already published in src/data/case-studies.ts,
+   with two exceptions that are NOT in any published case study and need a
+   source before these pages go live:
+     - SEO / GEO hero: "9 AI orders a month to 276" (from Ryan's flow map)
+     - AI Enablement: "80 hours down to 8" (Omni Common's own workflow)
+   NumberBarn's Domain Rating of 75 was read from Ahrefs on 2026-12-23.
+   Claims need Ryan's sign-off before these pages go live (plan task 22,
+   "Claims and privacy pass").
    ────────────────────────────────────────────────────────────────────────── */
 
 export type EntryKey = "free" | "month" | "forecast";
@@ -32,6 +40,16 @@ export type Offer = {
     headingLead: string;
     headingAccent: string;
     description: string;
+    /** Earlier headline, shown with ?hero=original */
+    original?: { headingLead: string; headingAccent: string };
+  };
+  /** The story the four emails tell: what we did, in order */
+  story?: {
+    eyebrow: string;
+    heading: string;
+    intro?: string;
+    moves: string[];
+    result?: string;
   };
   /** "Sound familiar?" block, in the buyer's words */
   problems: { heading: string; items: string[] };
@@ -45,6 +63,8 @@ export type Offer = {
     /** Slug in case-studies.ts. The link renders only if that study exists. */
     caseStudySlug?: string;
     caseStudyLabel?: string;
+    /** A second, shorter proof point with its own case study link */
+    also?: { text: string; caseStudySlug: string; label: string };
   };
   steps: { eyebrow: string; items: { title: string; body: string }[] };
   /** Entry offer shown by default, plus the two sprint-wide test variants */
@@ -88,29 +108,45 @@ const ENTRY_FORECAST: EntryOffer = {
 };
 
 export const offers: Offer[] = [
-  /* ── 1. AI Search Visibility ─────────────────────────────────────────── */
+  /* ── 1. SEO / GEO (AI search visibility) ─────────────────────────────── */
   {
     slug: "ai-search-visibility",
     key: "ai_search_visibility",
-    name: "AI Search Visibility",
+    name: "SEO / GEO",
     meta: {
-      title: "AI Search Visibility: is ChatGPT recommending you?",
+      title: "SEO and GEO: is ChatGPT recommending you?",
       description:
         "Find out what ChatGPT, Gemini and Perplexity say when buyers ask about your category. Free AI visibility check from Omni Common.",
     },
     hero: {
-      eyebrow: "AI Search Visibility",
-      headingLead: "Is ChatGPT recommending you,",
-      headingAccent: "or a competitor?",
+      eyebrow: "SEO / GEO · AI search visibility",
+      headingLead: "From 9 AI orders a month",
+      headingAccent: "to 276.",
       description:
-        "Buyers now ask AI what to buy before they open Google. We show you what ChatGPT, Gemini and Perplexity say about your brand, then do the work that gets you named.",
+        "That's one client, across ChatGPT, Gemini and the rest, over two years. Buyers now ask AI what to buy before they open Google. We show you what AI says about your brand, then do the work that gets you named.",
+      original: {
+        headingLead: "Is ChatGPT recommending you,",
+        headingAccent: "or a competitor?",
+      },
+    },
+    story: {
+      eyebrow: "What we did",
+      heading: "No trick. A year of work.",
+      intro:
+        "Growth was slowing while the marketing budget nearly doubled. This is what turned it.",
+      moves: [
+        "Wrote 49 articles in a year.",
+        "Ran studies the press picked up.",
+        "Made the site one Google can actually read.",
+      ],
+      result: "Orders from free Google search: up 51%.",
     },
     problems: {
       heading: "Sound familiar?",
       items: [
         "Your category has AI answers, and you are not in them.",
+        "Everybody is talking about GEO and LLMs, and nobody can tell you what to do about it.",
         "Rankings look fine, but AI answers pull from mentions across the web, not just your own site.",
-        "Nobody on the team owns it, and the rules change every month.",
       ],
     },
     proof: {
@@ -119,7 +155,7 @@ export const offers: Offer[] = [
       lead: " Search growth had stalled. We rebuilt content, technical SEO and digital PR as one system, and AI assistants started sending buyers.",
       stats: [
         { value: "+1,100%", caption: "ChatGPT-referred purchases" },
-        { value: "46 → 60", caption: "Domain Rating, from earned mentions and links" },
+        { value: "46 → 75", caption: "Domain Rating, from earned mentions and links" },
         { value: "+270%", caption: "net-new buyers" },
       ],
       caseStudySlug: "numberbarn",
@@ -166,35 +202,52 @@ export const offers: Offer[] = [
     },
   },
 
-  /* ── 2. Community Growth Engine ──────────────────────────────────────── */
+  /* ── 2. Community Development ────────────────────────────────────────── */
   {
     slug: "community-growth-engine",
     key: "community_growth_engine",
-    name: "Community Growth Engine",
+    name: "Community Development",
     meta: {
-      title: "Community Growth Engine for multi-location brands",
+      title: "Community Development for multi-location brands",
       description:
         "One event fuels every channel. Local events turned into email, social, loyalty and local search growth, measured per location.",
     },
     hero: {
-      eyebrow: "Community Growth Engine · Franchise and multi-location",
-      headingLead: "One event",
-      headingAccent: "fuels every channel.",
+      eyebrow: "Community Development · Franchise and multi-location",
+      headingLead: "700,000 customers. No way to reach them.",
+      headingAccent: "We fixed that.",
       description:
-        "For franchise systems and multi-location brands. We run local events, then turn each one into email, social, loyalty and local search growth you can measure per location.",
+        "A six-cafe group with 15 years of regulars had fewer than 200 emails, and new customers were falling 20% a year. We got them out into the neighborhood. Returning customers went from 29% to 41% of the base. We do the same for franchise and multi-location brands.",
+      original: {
+        headingLead: "One event",
+        headingAccent: "fuels every channel.",
+      },
+    },
+    story: {
+      eyebrow: "The loop",
+      heading: "How you get more regulars.",
+      intro:
+        "Hardly anyone sees an ad. People do see you out in the neighborhood. So that is where we go.",
+      moves: [
+        "Show up at local stuff.",
+        "Get the email.",
+        "Give them a reason to come back.",
+        "Do it again.",
+      ],
+      result: "One event feeds email, social, reviews and loyalty.",
     },
     problems: {
       heading: "Sound familiar?",
       items: [
-        "Digital is noisy, and every location is bidding on the same local clicks.",
+        "Some locations thrive and others don't, and nobody can say why.",
         "Locations run events, but nothing gets captured or reused afterward.",
         "Head office cannot see which local spend brings people back.",
       ],
     },
     proof: {
       eyebrow: "Proof",
-      leadBold: "Two multi-location cafe groups in San Diego.",
-      lead: " Both were leaning on ads and discounts. We built a calendar of community events and tied every one to email, loyalty and local search.",
+      leadBold: "Lofty Coffee, six cafes in San Diego.",
+      lead: " Everybody loved them, and nobody could reach them: about 700,000 customer records and fewer than 200 email opt-ins. We built a calendar of community events and tied every one to email, loyalty and local search. Talitha, a second cafe group, runs the same play.",
       stats: [
         { value: "29% → 41%", caption: "returning customer share at Lofty Coffee" },
         { value: "7% → 23%", caption: "loyalty program penetration at Lofty Coffee" },
@@ -207,11 +260,11 @@ export const offers: Offer[] = [
       eyebrow: "How it works",
       items: [
         {
-          title: "Plan",
-          body: "A 90-day event calendar per market, built from your customer data and what each neighborhood already shows up for.",
+          title: "Map",
+          body: "The free event database: the local events near one location, scored for fit, in your own Notion.",
         },
         {
-          title: "Run",
+          title: "Show up",
           body: "We run the events and capture what they produce: sign-ups, photos, press, reviews and loyalty members.",
         },
         {
@@ -223,24 +276,24 @@ export const offers: Offer[] = [
     entry: {
       free: {
         label: "Start here",
-        title: "Free one-location plan",
-        body: "Pick one location. We map three events for it and show how each one feeds every channel.",
+        title: "Free event database for one location",
+        body: "Pick one location. We find the local events worth showing up to, score each one for fit, and build the list in your own Notion. Free, and you keep it.",
         bullets: [
-          "Three events matched to one of your locations",
-          "How each feeds email, social, loyalty and local search",
-          "What each should produce in visits and repeat customers",
+          "The local events near one of your locations",
+          "Each one scored for fit with your brand",
+          "Built in your own Notion, yours to keep",
         ],
-        cta: "Get my free plan",
+        cta: "Get my free event database",
       },
       month: ENTRY_MONTH,
       forecast: ENTRY_FORECAST,
     },
     closing: {
       eyebrow: "No charge, no call required",
-      heading: "Get a free plan",
+      heading: "Get a free event database",
       headingAccent: " for one location.",
       description:
-        "Tell us the brand and the location. We'll send a three-event plan within a week.",
+        "Tell us the brand, how many locations you have, and which one to start with. We'll build the database within a week.",
     },
   },
 
@@ -256,15 +309,27 @@ export const offers: Offer[] = [
     },
     hero: {
       eyebrow: "AI Enablement · Marketing operations",
-      headingLead: "AI across your marketing stack,",
-      headingAccent: "actually working.",
+      headingLead: "We were drowning in AI tools,",
+      headingAccent: "too.",
       description:
-        "Most teams bought AI seats and still build the Monday report by hand. We connect AI to the tools you already run, so reporting, planning and tracking stop being manual work.",
+        "ChatGPT, Claude, Grok, Gemini, Perplexity. Every tool worked. None of them worked together. So we built one system that runs the rest, connected to the tools a marketing team already uses. Now we set it up for other teams.",
+      original: {
+        headingLead: "AI across your marketing stack,",
+        headingAccent: "actually working.",
+      },
+    },
+    story: {
+      eyebrow: "Where to start",
+      heading: "What we'd hook up first.",
+      intro:
+        "AI usually pays back first on copy and paste: pulling numbers out of one tool and into another.",
+      moves: ["Reporting.", "Data pulls.", "First drafts."],
+      result: "A person still checks it.",
     },
     problems: {
       heading: "Sound familiar?",
       items: [
-        "AI pilots everywhere, nothing in production.",
+        "You love AI and use it every day. It's starting to feel a bit out of control.",
         "Reporting still means exporting from five platforms and pasting into a sheet.",
         "No one owns the wiring between your tools.",
       ],
@@ -272,7 +337,10 @@ export const offers: Offer[] = [
     proof: {
       eyebrow: "Proof",
       leadBold: "We built it for our own agency first.",
-      lead: " Omni Common runs client reporting and planning on AI connected to GA4, Google Ads, Search Console, Shopify, Meta, Klaviyo and HubSpot. These run today:",
+      lead: " Pulling apart a client's sales data used to take us 80 hours. Now it takes 8. Omni Common runs client reporting and planning on AI connected to GA4, Google Ads, Search Console, Shopify, Meta, Klaviyo and HubSpot. These run today:",
+      stats: [
+        { value: "80 → 8", caption: "hours to pull apart a client's sales data" },
+      ],
       list: [
         "Weekly KPI and attribution reporting across every platform",
         "Content calendars and briefs built from live search data",
@@ -333,37 +401,60 @@ export const offers: Offer[] = [
     },
     hero: {
       eyebrow: "Fractional CMO · Marketing department in a box",
-      headingLead: "A marketing leader,",
-      headingAccent: "and the team to execute.",
+      headingLead: "Down 23%. Then up 48%.",
+      headingAccent: "Here's the plan.",
       description:
-        "For owner-led businesses without a senior marketer. A fractional CMO sets the strategy and owns the number. The team behind them runs the work: paid, SEO, content, email and PR, as one plan.",
+        "One client's orders were running 23% below the year before, with no plan to turn it around. We built one plan, and one team ran it. A year later, orders were up 48%. For owner-led businesses without a senior marketer: a fractional CMO who owns the plan, and the team to carry it out.",
+      original: {
+        headingLead: "A marketing leader,",
+        headingAccent: "and the team to execute.",
+      },
+    },
+    story: {
+      eyebrow: "The plan",
+      heading: "Five moves, in order.",
+      intro: "No magic ad. This is what we did for that client, and the order mattered.",
+      moves: [
+        "One number everybody trusts.",
+        "A brand people remember.",
+        "A site built for how people shop.",
+        "Ads. More only when last month paid off.",
+        "Free search, press and creators.",
+      ],
+      result:
+        "Orders from search went up about 4x, and June was the best month in company history.",
     },
     problems: {
       heading: "Sound familiar?",
       items: [
-        "Marketing reports to you, and you don't have the time to lead it.",
+        "You want to grow, but you don't know how much to spend, what to do, or where.",
         "You've hired agencies and freelancers. Nobody owns the whole plan.",
         "A full-time CMO is a hire you're not ready to make.",
       ],
     },
     proof: {
       eyebrow: "Proof",
-      leadBold: "RapidGarden POS, specialty retail software.",
-      lead: " Growth was flat year over year and lead quality was inconsistent. We took over as fractional CMO and full execution partner, picked the highest-leverage vertical, and rebuilt the foundation.",
+      leadBold: "TRIO Flatmount, Starlink mounting systems.",
+      lead: " An early paid-search advantage had eroded, about 7 in 10 customers had never heard of the brand before they bought, and four platforms reported four different numbers. We built the brand, built one number to trust, then shifted growth toward organic.",
       stats: [
-        { value: "−55%", caption: "cost per lead" },
-        { value: "+157%", caption: "monthly qualified lead volume" },
-        { value: "+88%", caption: "form fills vs 2023" },
+        { value: "−23% → +48%", caption: "year-over-year orders, first half of 2025 to first half of 2026" },
+        { value: "~4×", caption: "search-attributed orders" },
+        { value: "+16%", caption: "gross transactions against the forecast we sold" },
       ],
-      caseStudySlug: "rapid-garden",
-      caseStudyLabel: "Read the RapidGarden POS case study",
+      caseStudySlug: "trio-flatmount",
+      caseStudyLabel: "Read the TRIO Flatmount case study",
+      also: {
+        text: "In B2B software, RapidGarden POS cut cost per lead 55% and grew monthly qualified leads 157%.",
+        caseStudySlug: "rapid-garden",
+        label: "Read the RapidGarden POS case study",
+      },
     },
     steps: {
       eyebrow: "How it works",
       items: [
         {
           title: "Diagnose",
-          body: "We look at your numbers, your channels and your team, and find where growth is stuck.",
+          body: "We start with customer research: who buys, why, and what nearly stopped them. Then your numbers, your channels and your team.",
         },
         {
           title: "Plan",

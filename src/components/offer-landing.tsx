@@ -12,6 +12,7 @@ import type { EntryKey, Offer } from "@/data/offers";
    src/data/offers.ts. One call to action per page: the HubSpot form in the
    footer (#lets-chat). The entry offer can be switched with ?entry=month or
    ?entry=forecast so the same page serves the sprint's entry-offer test.
+   ?hero=original shows the earlier headline, for comparing the two.
    ────────────────────────────────────────────────────────────────────────── */
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -86,18 +87,27 @@ function Check({ color }: { color: string }) {
 
 export default function OfferLanding({ offer }: { offer: Offer }) {
   const [entryKey, setEntryKey] = useState<EntryKey>("free");
+  const [useOriginalHero, setUseOriginalHero] = useState(false);
 
   useEffect(() => {
     const key = readEntryKey();
     setEntryKey(key);
+    setUseOriginalHero(
+      new URLSearchParams(window.location.search).get("hero") === "original"
+    );
     if (typeof window.gtag === "function") {
       window.gtag("event", "offer_view", { offer: offer.key, entry_variant: key });
     }
   }, [offer.key]);
 
   const entry = offer.entry[entryKey];
+  const heading =
+    useOriginalHero && offer.hero.original ? offer.hero.original : offer.hero;
   const caseStudy = offer.proof.caseStudySlug
     ? caseStudies.find((s) => s.slug === offer.proof.caseStudySlug)
+    : undefined;
+  const alsoStudy = offer.proof.also
+    ? caseStudies.find((s) => s.slug === offer.proof.also?.caseStudySlug)
     : undefined;
 
   const trackCta = (placement: string) => {
@@ -144,7 +154,7 @@ export default function OfferLanding({ offer }: { offer: Offer }) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1, ease: EASE }}
               >
-                <span className="block">{offer.hero.headingLead}</span>
+                <span className="block">{heading.headingLead}</span>
                 <span className="block">
                   <span
                     className="inline"
@@ -156,7 +166,7 @@ export default function OfferLanding({ offer }: { offer: Offer }) {
                       WebkitBoxDecorationBreak: "clone",
                     }}
                   >
-                    {offer.hero.headingAccent}
+                    {heading.headingAccent}
                   </span>
                 </span>
               </motion.h1>
@@ -253,6 +263,21 @@ export default function OfferLanding({ offer }: { offer: Offer }) {
         </div>
       </section>
 
+      {/* ── Founder video (hidden until a URL is set) ────────────────────── */}
+      {offer.videoUrl && (
+        <section className="site-container px-6 pb-20 md:px-12 md:pb-24 lg:px-24">
+          <div className="overflow-hidden rounded-3xl" style={{ aspectRatio: "16 / 9" }}>
+            <iframe
+              src={offer.videoUrl}
+              title={`${offer.name}: a short note from Omni Common`}
+              className="h-full w-full"
+              allow="autoplay; fullscreen; picture-in-picture"
+              loading="lazy"
+            />
+          </div>
+        </section>
+      )}
+
       {/* ── Sound familiar? ──────────────────────────────────────────────── */}
       <section className="site-container px-6 pb-20 md:px-12 md:pb-24 lg:px-24">
         <motion.div
@@ -287,17 +312,101 @@ export default function OfferLanding({ offer }: { offer: Offer }) {
         </motion.div>
       </section>
 
-      {/* ── Founder video (hidden until a URL is set) ────────────────────── */}
-      {offer.videoUrl && (
+      {/* ── The story: what we did, in order ─────────────────────────────── */}
+      {offer.story && (
         <section className="site-container px-6 pb-20 md:px-12 md:pb-24 lg:px-24">
-          <div className="overflow-hidden rounded-3xl" style={{ aspectRatio: "16 / 9" }}>
-            <iframe
-              src={offer.videoUrl}
-              title={`${offer.name}: a short note from Omni Common`}
-              className="h-full w-full"
-              allow="autoplay; fullscreen; picture-in-picture"
-              loading="lazy"
-            />
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] lg:gap-16">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.9, ease: EASE }}
+            >
+              <Eyebrow>{offer.story.eyebrow}</Eyebrow>
+              <h2
+                className="mt-3 text-3xl font-bold md:text-4xl"
+                style={{
+                  fontFamily: "var(--font-archivo)",
+                  color: "var(--navy)",
+                  letterSpacing: "-0.025em",
+                  lineHeight: 1.08,
+                }}
+              >
+                {offer.story.heading}
+              </h2>
+              {offer.story.intro && (
+                <p
+                  className="mt-4 text-base md:text-lg"
+                  style={{
+                    fontFamily: "var(--font-encode)",
+                    color: "var(--foreground-secondary)",
+                    lineHeight: 1.6,
+                    maxWidth: "36ch",
+                  }}
+                >
+                  {offer.story.intro}
+                </p>
+              )}
+            </motion.div>
+
+            <div>
+              <ol className="flex flex-col">
+                {offer.story.moves.map((move, i) => (
+                  <motion.li
+                    key={move}
+                    className="flex items-baseline gap-5 border-b py-4 first:pt-0"
+                    style={{ borderColor: "#E4DDBB" }}
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-60px" }}
+                    transition={{ duration: 0.6, delay: i * 0.07, ease: EASE }}
+                  >
+                    <span
+                      className="w-7 shrink-0 text-[13px] font-bold"
+                      style={{
+                        fontFamily: "var(--font-inter)",
+                        color: "var(--teal)",
+                        letterSpacing: "0.08em",
+                      }}
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span
+                      className="text-lg font-semibold md:text-xl"
+                      style={{
+                        fontFamily: "var(--font-encode)",
+                        color: "var(--navy)",
+                        lineHeight: 1.35,
+                      }}
+                    >
+                      {move}
+                    </span>
+                  </motion.li>
+                ))}
+              </ol>
+              {offer.story.result && (
+                <p
+                  className="mt-6 text-lg font-bold md:text-xl"
+                  style={{
+                    fontFamily: "var(--font-archivo)",
+                    color: "var(--navy)",
+                    letterSpacing: "-0.01em",
+                    lineHeight: 1.3,
+                  }}
+                >
+                  <span
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(to top, var(--lime) 0%, var(--lime) 44%, transparent 44%)",
+                      boxDecorationBreak: "clone",
+                      WebkitBoxDecorationBreak: "clone",
+                    }}
+                  >
+                    {offer.story.result}
+                  </span>
+                </p>
+              )}
+            </div>
           </div>
         </section>
       )}
@@ -341,14 +450,44 @@ export default function OfferLanding({ offer }: { offer: Offer }) {
                   <ArrowUpRight />
                 </Link>
               )}
+              {alsoStudy && offer.proof.also && (
+                <p
+                  className="mt-6 border-t pt-5 text-[14px]"
+                  style={{
+                    fontFamily: "var(--font-encode)",
+                    color: "rgba(255,255,255,0.72)",
+                    borderColor: "rgba(255,255,255,0.16)",
+                    lineHeight: 1.6,
+                  }}
+                >
+                  {offer.proof.also.text}{" "}
+                  <Link
+                    href={`/work/${alsoStudy.slug}/`}
+                    className="font-semibold underline underline-offset-2 transition-opacity hover:opacity-75"
+                    style={{ color: "var(--mint)" }}
+                  >
+                    {offer.proof.also.label}
+                  </Link>
+                </p>
+              )}
             </div>
 
+            <div className="flex flex-col gap-9">
+
             {offer.proof.stats && (
-              <div className="grid gap-8 sm:grid-cols-3 sm:gap-6">
+              <div
+                className={`grid gap-8 sm:gap-6 ${
+                  offer.proof.stats.length >= 3 ? "sm:grid-cols-3" : ""
+                }`}
+              >
                 {offer.proof.stats.map((stat, i) => (
                   <motion.div
                     key={stat.value}
-                    className="text-left sm:text-center"
+                    className={
+                      offer.proof.stats!.length >= 3
+                        ? "text-left sm:text-center"
+                        : "text-left"
+                    }
                     initial={{ opacity: 0, y: 18 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
@@ -368,7 +507,9 @@ export default function OfferLanding({ offer }: { offer: Offer }) {
                       {stat.value}
                     </p>
                     <p
-                      className="mt-2 text-[13px] sm:mx-auto"
+                      className={`mt-2 text-[13px] ${
+                        offer.proof.stats!.length >= 3 ? "sm:mx-auto" : ""
+                      }`}
                       style={{
                         fontFamily: "var(--font-encode)",
                         color: "rgba(255,255,255,0.72)",
@@ -402,6 +543,7 @@ export default function OfferLanding({ offer }: { offer: Offer }) {
                 ))}
               </ul>
             )}
+            </div>
           </div>
         </motion.div>
       </section>
