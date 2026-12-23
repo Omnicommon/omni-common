@@ -437,7 +437,7 @@ export const offers: Offer[] = [
       leadBold: "TRIO Flatmount, Starlink mounting systems.",
       lead: " An early paid-search advantage had eroded, about 7 in 10 customers had never heard of the brand before they bought, and four platforms reported four different numbers. We built the brand, built one number to trust, then shifted growth toward organic.",
       stats: [
-        { value: "−23% → +48%", caption: "year-over-year orders, first half of 2025 to first half of 2026" },
+        { value: "+48%", caption: "orders year over year, from 23% down a year earlier" },
         { value: "~4×", caption: "search-attributed orders" },
         { value: "+16%", caption: "gross transactions against the forecast we sold" },
       ],
