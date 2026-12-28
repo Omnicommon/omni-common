@@ -34,6 +34,8 @@
       "name_placeholder": "Your name",
       "email_label": "Email",
       "email_placeholder": "you@company.com",
+      "phone_label": "Phone (optional)",
+      "phone_placeholder": "(555) 555-5555",
       "message_label": "Tell us about your project",
       "message_placeholder": "Budget, timeline, goals..."
     },
