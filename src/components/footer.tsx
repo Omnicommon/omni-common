@@ -143,6 +143,7 @@ export function Footer({
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [botField, setBotField] = useState("");
   const [status, setStatus] = useState<SubmitStatus>("idle");
@@ -175,6 +176,9 @@ export function Footer({
         { objectTypeId: "0-1", name: "firstname", value: firstName },
         { objectTypeId: "0-1", name: "lastname", value: rest.join(" ") },
       ];
+      if (phone.trim()) {
+        fields.push({ objectTypeId: "0-1", name: "phone", value: phone.trim() });
+      }
       if (!hideMessageField && message.trim()) {
         // The HubSpot form's text box is the "Self Reported Goal" property.
         fields.push({ objectTypeId: "0-1", name: HUBSPOT_MESSAGE_PROPERTY, value: message.trim() });
@@ -196,6 +200,7 @@ export function Footer({
       setStatus("success");
       setName("");
       setEmail("");
+      setPhone("");
       setMessage("");
       if (typeof window !== "undefined" && typeof window.gtag === "function") {
         window.gtag("event", "generate_lead", { form_name: formName, source: formSource });
@@ -380,6 +385,17 @@ export function Footer({
                 type="email"
                 autoComplete="email"
                 required
+              />
+              <FormField
+                palette={palette}
+                id="footer-phone"
+                name="phone"
+                label={footer.form.phone_label}
+                placeholder={footer.form.phone_placeholder}
+                value={phone}
+                onChange={setPhone}
+                type="tel"
+                autoComplete="tel"
               />
               {!hideMessageField && (
                 <FormField
