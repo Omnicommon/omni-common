@@ -1,17 +1,16 @@
 "use client";
 
 import { motion, useInView } from "motion/react";
-import Script from "next/script";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { MagneticButton } from "./magnetic-button";
+import { trackChatGPTLead } from "./chatgpt-pixel";
 import globalContent from "@/content/global.json";
 
 const { footer } = globalContent;
 
-type FooterTheme = "default" | "green";
+type SubmitStatus = "idle" | "submitting" | "success" | "error";
 
-const HUBSPOT_PORTAL_ID = "247696752";
-const HUBSPOT_FORM_ID = "f7ebdd3f-45f9-4044-9119-4939b45eb9fe";
-const HUBSPOT_REGION = "na2";
+type FooterTheme = "default" | "green";
 
 type FooterPalette = {
   dataTheme?: "dark-teal";
@@ -76,6 +75,20 @@ const themes: Record<FooterTheme, FooterPalette> = {
   },
 };
 
+/* The form is drawn here and posted straight to HubSpot's form submission
+   endpoint, so HubSpot's own embed (and its branding) is not loaded. The
+   HubSpot form only needs to exist; its fields are filled by property name. */
+const HUBSPOT_PORTAL_ID = "247714074";
+const HUBSPOT_FORM_ID = "2c67b0d3-4b8a-4833-ac8d-49cd5d1c9e8f";
+const HUBSPOT_MESSAGE_PROPERTY = "self_reported_goal";
+const HUBSPOT_SUBMIT_URL = `https://api-na2.hsforms.com/submissions/v3/integration/submit/${HUBSPOT_PORTAL_ID}/${HUBSPOT_FORM_ID}`;
+
+function readCookie(name: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : undefined;
+}
+
 export type FooterContent = {
   eyebrow?: string;
   heading?: string;
@@ -85,6 +98,8 @@ export type FooterContent = {
   description?: string;
   description_html?: string;
   cta_button?: string;
+  message_label?: string;
+  message_placeholder?: string;
   local_note_bold?: string;
   local_link_text?: string;
 };
@@ -92,15 +107,21 @@ export type FooterContent = {
 type FooterProps = {
   theme?: FooterTheme;
   content?: FooterContent;
+  hideMessageField?: boolean;
   hideLocalNote?: boolean;
   hideWebsiteLink?: boolean;
+  formName?: string;
+  formSource?: string;
 };
 
 export function Footer({
   theme = "default",
   content,
+  hideMessageField = false,
   hideLocalNote = false,
   hideWebsiteLink = false,
+  formName = "contact",
+  formSource,
 }: FooterProps = {}) {
   const palette = themes[theme];
   const copy = {
@@ -112,11 +133,84 @@ export function Footer({
     description: content?.description ?? footer.description,
     description_html: content?.description_html,
     cta_button: content?.cta_button ?? footer.cta_button,
+    message_label: content?.message_label ?? footer.form.message_label,
+    message_placeholder: content?.message_placeholder ?? footer.form.message_placeholder,
     local_note_bold: content?.local_note_bold ?? footer.local_note_bold,
     local_link_text: content?.local_link_text ?? footer.local_link_text,
   };
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-50px" });
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [message, setMessage] = useState("");
+  const [botField, setBotField] = useState("");
+  const [status, setStatus] = useState<SubmitStatus>("idle");
+  const [submitHover, setSubmitHover] = useState(false);
+  const [submitPress, setSubmitPress] = useState(false);
+
+  const [submitShadowX, submitShadowY] = submitPress
+    ? [1, 1]
+    : submitHover
+      ? [6, 6]
+      : [3, 4];
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (status === "submitting") return;
+    if (!name.trim() || !email.trim()) {
+      setStatus("error");
+      return;
+    }
+    setStatus("submitting");
+    try {
+      // Honeypot: a filled hidden field means a bot. Report success, send nothing.
+      if (botField) {
+        setStatus("success");
+        return;
+      }
+      const [firstName, ...rest] = name.trim().split(/\s+/);
+      const fields = [
+        { objectTypeId: "0-1", name: "email", value: email.trim() },
+        { objectTypeId: "0-1", name: "firstname", value: firstName },
+        { objectTypeId: "0-1", name: "lastname", value: rest.join(" ") },
+      ];
+      if (phone.trim()) {
+        fields.push({ objectTypeId: "0-1", name: "phone", value: phone.trim() });
+      }
+      if (!hideMessageField && message.trim()) {
+        // The HubSpot form's text box is the "Self Reported Goal" property.
+        fields.push({ objectTypeId: "0-1", name: HUBSPOT_MESSAGE_PROPERTY, value: message.trim() });
+      }
+      const hutk = readCookie("hubspotutk");
+      const response = await fetch(HUBSPOT_SUBMIT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fields,
+          context: {
+            pageUri: window.location.href,
+            pageName: document.title,
+            ...(hutk ? { hutk } : {}),
+          },
+        }),
+      });
+      if (!response.ok) throw new Error(`Submission failed: ${response.status}`);
+      setStatus("success");
+      setName("");
+      setEmail("");
+      setPhone("");
+      setMessage("");
+      if (typeof window !== "undefined" && typeof window.gtag === "function") {
+        window.gtag("event", "generate_lead", { form_name: formName, source: formSource });
+      }
+      trackChatGPTLead({ form_name: formName, source: formSource });
+    } catch (err) {
+      console.error("Contact form error", err);
+      setStatus("error");
+    }
+  };
 
   return (
     <footer
@@ -251,19 +345,143 @@ export function Footer({
               </div>
             </div>
 
-            {/* ── RIGHT: HubSpot contact form ── */}
-            <div className="min-w-0 pt-2 md:pt-9">
-              <Script
-                src={`https://js-${HUBSPOT_REGION}.hsforms.net/forms/embed/${HUBSPOT_PORTAL_ID}.js`}
-                strategy="afterInteractive"
+            {/* ── RIGHT: contact form ── */}
+            <form
+              className="flex min-w-0 flex-col gap-8 pt-2 md:pt-9"
+              name={formName}
+              onSubmit={handleSubmit}
+            >
+              <p className="hidden" aria-hidden="true">
+                <label>
+                  Don&apos;t fill this out if you&apos;re human:{" "}
+                  <input
+                    name="bot-field"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={botField}
+                    onChange={(e) => setBotField(e.target.value)}
+                  />
+                </label>
+              </p>
+
+              <FormField
+                palette={palette}
+                id="footer-name"
+                name="name"
+                label={footer.form.name_label}
+                placeholder={footer.form.name_placeholder}
+                value={name}
+                onChange={setName}
+                autoComplete="name"
+                required
               />
-              <div
-                className="hs-form-frame"
-                data-region={HUBSPOT_REGION}
-                data-form-id={HUBSPOT_FORM_ID}
-                data-portal-id={HUBSPOT_PORTAL_ID}
+              <FormField
+                palette={palette}
+                id="footer-email"
+                name="email"
+                label={footer.form.email_label}
+                placeholder={footer.form.email_placeholder}
+                value={email}
+                onChange={setEmail}
+                type="email"
+                autoComplete="email"
+                required
               />
-            </div>
+              <FormField
+                palette={palette}
+                id="footer-phone"
+                name="phone"
+                label={footer.form.phone_label}
+                placeholder={footer.form.phone_placeholder}
+                value={phone}
+                onChange={setPhone}
+                type="tel"
+                autoComplete="tel"
+              />
+              {!hideMessageField && (
+                <FormField
+                  palette={palette}
+                  id="footer-message"
+                  name="message"
+                  label={copy.message_label}
+                  placeholder={copy.message_placeholder}
+                  value={message}
+                  onChange={setMessage}
+                  textarea
+                />
+              )}
+
+              <div className="self-start">
+                <MagneticButton strength={0.2}>
+                  <button
+                    type="submit"
+                    disabled={status === "submitting" || status === "success"}
+                    onMouseEnter={() => setSubmitHover(true)}
+                    onMouseLeave={() => {
+                      setSubmitHover(false);
+                      setSubmitPress(false);
+                    }}
+                    onPointerDown={() => setSubmitPress(true)}
+                    onPointerUp={() => setSubmitPress(false)}
+                    onPointerCancel={() => setSubmitPress(false)}
+                    className="relative rounded-full px-6 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-70"
+                    style={{
+                      fontFamily: "var(--font-inter)",
+                      backgroundColor: palette.submitBg,
+                      color: palette.submitColor,
+                      border: palette.submitBorder,
+                      boxShadow: `${submitShadowX}px ${submitShadowY}px 0px 0px ${palette.submitShadowColor}`,
+                      filter: palette.submitFilter,
+                      transition:
+                        "box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease, color 300ms ease",
+                    }}
+                  >
+                    <span
+                      className="pointer-events-none absolute inset-0 rounded-full transition-opacity duration-200"
+                      style={{
+                        opacity: submitHover ? 1 : 0,
+                        boxShadow:
+                          "0 0 15px rgba(20,84,93,0.4), 0 0 30px rgba(207,252,104,0.2)",
+                      }}
+                    />
+                    <span className="relative">
+                      {status === "submitting"
+                        ? "Sending…"
+                        : status === "success"
+                        ? "Sent. Talk soon."
+                        : copy.cta_button}
+                    </span>
+                  </button>
+                </MagneticButton>
+              </div>
+
+              <div role="status" aria-live="polite" className="min-h-[1.25rem]">
+                {status === "success" && (
+                  <p
+                    className="text-sm"
+                    style={{ fontFamily: "var(--font-encode)", color: palette.successColor }}
+                  >
+                    Thanks. We&apos;ll be in touch shortly.
+                  </p>
+                )}
+                {status === "error" && (
+                  <p
+                    className="text-sm"
+                    style={{ fontFamily: "var(--font-encode)", color: theme === "green" ? "#FFB4B4" : "#b00020" }}
+                  >
+                    Something went wrong. Please check your name and email, or write to{" "}
+                    <a
+                      href={`mailto:${footer.email}`}
+                      className="underline"
+                      style={{ color: palette.accent }}
+                    >
+                      {footer.email}
+                    </a>
+                    .
+                  </p>
+                )}
+              </div>
+            </form>
           </div>
 
           {/* ── BOTTOM ROW ── */}
@@ -294,3 +512,75 @@ export function Footer({
   );
 }
 
+type FormFieldProps = {
+  palette: FooterPalette;
+  id: string;
+  name?: string;
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: string;
+  autoComplete?: string;
+  textarea?: boolean;
+  required?: boolean;
+};
+
+function FormField({
+  palette,
+  id,
+  name,
+  label,
+  placeholder,
+  value,
+  onChange,
+  type = "text",
+  autoComplete,
+  textarea = false,
+  required = false,
+}: FormFieldProps) {
+  const sharedStyle = {
+    fontFamily: "var(--font-encode)",
+    color: palette.fieldText,
+    backgroundColor: palette.fieldBg,
+    borderBottom: `1px solid ${palette.fieldBorder}`,
+  } as const;
+
+  return (
+    <div className="flex flex-col gap-[10.5px]">
+      <label
+        htmlFor={id}
+        className="text-xs font-semibold uppercase tracking-[0.2em]"
+        style={{ fontFamily: "var(--font-inter)", color: palette.fieldLabel }}
+      >
+        {label}
+      </label>
+      {textarea ? (
+        <textarea
+          id={id}
+          name={name ?? id}
+          placeholder={placeholder}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          required={required}
+          rows={5}
+          className={`w-full resize-none px-4 pb-24 pt-3 text-lg ${palette.fieldPlaceholderClass} focus:outline-none focus:ring-2 focus:ring-[color:var(--teal)]/40`}
+          style={sharedStyle}
+        />
+      ) : (
+        <input
+          id={id}
+          name={name ?? id}
+          type={type}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          required={required}
+          className={`w-full px-4 pb-4 pt-3.5 text-lg ${palette.fieldPlaceholderClass} focus:outline-none focus:ring-2 focus:ring-[color:var(--teal)]/40`}
+          style={sharedStyle}
+        />
+      )}
+    </div>
+  );
+}
