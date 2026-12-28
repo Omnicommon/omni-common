@@ -1,18 +1,9 @@
 import type { Metadata } from "next";
 import * as motion from "motion/react-client";
+import { CommunityRequestForm } from "@/components/community-request-form";
 import { CtaPill } from "@/components/cta-pill";
 import { FloatingCircles, type FloatingCircle } from "@/components/floating-bubbles";
 import { Footer } from "@/components/footer";
-import { HubSpotForm } from "@/components/hubspot-form";
-
-/* ──────────────────────────────────────────────────────────────────────────────
-   HubSpot form
-   Paste the ID of the NEW community form here (not the footer "Let's Chat"
-   form). While it is empty the page shows a labelled preview of the fields
-   instead of a live form.
-   ────────────────────────────────────────────────────────────────────────── */
-
-const COMMUNITY_FORM_ID: string = "";
 
 /* ──────────────────────────────────────────────────────────────────────────────
    Metadata
@@ -162,23 +153,6 @@ const REQUEST = {
   footnote: "We review every request personally and will email an invite if it's a fit.",
 };
 
-/* Mirrors the fields of the HubSpot form. Shown only while COMMUNITY_FORM_ID is empty. */
-const FORM_PREVIEW = {
-  notice: "Preview only. The live HubSpot form goes here once its form ID is added.",
-  fields: [
-    { label: "First name", required: true },
-    { label: "Last name", required: true },
-    { label: "Work email", required: true },
-    { label: "Company", required: true },
-    { label: "Role", required: true },
-    { label: "Cell phone", required: false },
-    { label: "What are you trying to solve with AI right now?", required: true, tall: true },
-  ],
-  consent:
-    "Yes, Omni Common can text me at the number above about the AI & Business Growth community and related Omni Common updates. Consent isn't a condition of joining. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. See our Privacy Policy.",
-  submit: "Request an Invite",
-};
-
 const RULES = {
   eyebrow: "Ground rules",
   heading_main: "Short list.",
@@ -256,54 +230,6 @@ const SECTION_HEADING =
   "font-heading font-extrabold leading-[1.08] tracking-tight text-foreground";
 const LEAD =
   "font-body text-base leading-[1.6] text-(--foreground-muted) md:text-[17px] md:leading-[26px]";
-
-function FormPreview() {
-  return (
-    <div aria-label="Preview of the request form">
-      <p className="rounded-xl border border-dashed border-(--teal)/40 bg-(--surface) px-4 py-3 font-ui text-[13px] leading-5 font-semibold text-(--teal)">
-        {FORM_PREVIEW.notice}
-      </p>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-        {FORM_PREVIEW.fields.map((field) => (
-          <li
-            key={field.label}
-            className={`flex flex-col gap-1.5 ${
-              field.tall || field.label === "Work email" ? "sm:col-span-2" : ""
-            }`}
-          >
-            <span className="font-ui text-[13px] leading-5 font-semibold text-(--teal)">
-              {field.label}
-              {field.required ? (
-                " *"
-              ) : (
-                <span className="font-normal text-(--foreground-subtle)"> (optional)</span>
-              )}
-            </span>
-            <span
-              className={`block rounded-lg border border-(--border) bg-[#F5F5F5] ${
-                field.tall ? "h-28" : "h-12"
-              }`}
-              aria-hidden="true"
-            />
-          </li>
-        ))}
-      </ul>
-      <div className="mt-5 flex items-start gap-3">
-        <span
-          className="mt-0.5 block size-5 shrink-0 rounded border border-(--foreground-subtle) bg-white"
-          aria-hidden="true"
-        />
-        <p className="font-body text-[13px] leading-5 text-(--foreground-muted)">
-          {FORM_PREVIEW.consent}{" "}
-          <span className="text-(--foreground-subtle)">(optional, unchecked by default)</span>
-        </p>
-      </div>
-      <span className="mt-6 inline-flex rounded-full bg-(--teal) px-7 py-3.5 font-ui text-base font-semibold text-white opacity-60">
-        {FORM_PREVIEW.submit}
-      </span>
-    </div>
-  );
-}
 
 /* ──────────────────────────────────────────────────────────────────────────────
    Page
@@ -509,7 +435,7 @@ export default function CommunityPage() {
 
           <motion.div className="min-w-0" {...reveal(0.08)}>
             <div className="rounded-[20px] border border-(--border) bg-white p-5 sm:p-7 lg:p-9">
-              {COMMUNITY_FORM_ID ? <HubSpotForm formId={COMMUNITY_FORM_ID} /> : <FormPreview />}
+              <CommunityRequestForm />
             </div>
             <p className="mt-5 font-body text-[15px] leading-6 text-(--foreground-muted)">
               {REQUEST.footnote}

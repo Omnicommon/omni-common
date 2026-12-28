@@ -19,6 +19,7 @@ const sections: Section[] = [
       { href: "/about/team", label: "Team" },
       { href: "/work", label: "Case Studies" },
       { href: "/community", label: "AI & Business Growth Community" },
+      { href: "/privacy", label: "Privacy Policy" },
     ],
   },
   {
