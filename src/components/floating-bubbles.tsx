@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 const bubbles = [
   { label: "SEO", color: "#CFFC68", text: "#0a2b47", x: "8%", y: "18%", rotate: -5 },
@@ -56,6 +56,61 @@ export function FloatingBubbles() {
               {bubble.label}
             </span>
           </motion.div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+export interface FloatingCircle {
+  /** Any CSS color — prefer a palette var, e.g. "var(--lime)". */
+  color: string;
+  /** Position + size utilities (the circle is absolutely positioned), e.g. "left-[4%] top-[19%] size-24". */
+  className: string;
+}
+
+/**
+ * Plain decorative circles with the same drift as FloatingBubbles — the static
+ * counterpart of the homepage hero's circle treatment. Fills its nearest
+ * positioned ancestor; purely decorative, so hidden from assistive tech.
+ */
+export function FloatingCircles({
+  circles,
+  className = "",
+}: {
+  circles: FloatingCircle[];
+  className?: string;
+}) {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <div
+      className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
+      aria-hidden
+    >
+      {circles.map((circle, i) => (
+        <motion.div
+          key={i}
+          className={`absolute ${circle.className}`}
+          initial={{ opacity: 0, scale: 0.5 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{
+            duration: 1,
+            delay: 0.3 + i * 0.1,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+        >
+          <motion.div
+            className="size-full rounded-full"
+            style={{ backgroundColor: circle.color }}
+            animate={reduceMotion ? undefined : { y: [0, -8, 0, 6, 0] }}
+            transition={{
+              duration: 5 + i * 0.7,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+          />
         </motion.div>
       ))}
     </div>

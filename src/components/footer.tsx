@@ -228,7 +228,7 @@ export function Footer({
         >
           <div className="grid gap-14 md:grid-cols-2 md:gap-16">
             {/* ── LEFT: pitch + contact info ── */}
-            <div>
+            <div className="min-w-0">
               {/* Omni Common icon */}
               <svg
                 width="72"
@@ -294,7 +294,8 @@ export function Footer({
               )}
 
               <div className="mt-12 space-y-8">
-                <div>
+                {/* Container query: email and site link share a row only when the column is wide enough, otherwise they stack */}
+                <div className="@container">
                   <p
                     className="mb-2 text-xs font-semibold uppercase tracking-[0.25em]"
                     style={{ fontFamily: "var(--font-inter)", color: palette.eyebrow }}
@@ -302,15 +303,15 @@ export function Footer({
                     Contact Us
                   </p>
                   <p
-                    className="text-base font-semibold"
+                    className="flex flex-col items-start text-base font-semibold @sm:flex-row @sm:flex-wrap @sm:items-baseline"
                     style={{ fontFamily: "var(--font-encode)", color: palette.foreground }}
                   >
-                    <a href={`mailto:${footer.email}`} className="hover:underline">
+                    <a href={`mailto:${footer.email}`} className="max-w-full break-words hover:underline">
                       {footer.email}
                     </a>
                     {!hideWebsiteLink && (
                       <>
-                        <span className="mx-2" style={{ color: palette.foregroundSubtle }}>·</span>
+                        <span className="mx-2 hidden @sm:inline" style={{ color: palette.foregroundSubtle }}>·</span>
                         <a
                           href="https://omnicommon.com"
                           className="transition-opacity hover:opacity-80"
@@ -346,7 +347,7 @@ export function Footer({
 
             {/* ── RIGHT: contact form ── */}
             <form
-              className="flex flex-col gap-8 pt-2 md:pt-9"
+              className="flex min-w-0 flex-col gap-8 pt-2 md:pt-9"
               name={formName}
               onSubmit={handleSubmit}
             >

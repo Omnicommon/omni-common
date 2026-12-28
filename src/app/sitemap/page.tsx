@@ -32,6 +32,10 @@ const sections: Section[] = [
     links: [
       { href: "/insights/local-marketing", label: "Local Marketing" },
       { href: "/insights/peak-season-takeover", label: "Peak Season Takeover" },
+      {
+        href: "/insights/b2b-commercial-ai-visibility",
+        label: "Digital PR & AI Brand Visibility",
+      },
     ],
   },
 ];
