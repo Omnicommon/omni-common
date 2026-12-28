@@ -12,10 +12,9 @@ import { useState } from "react";
    one after a person approves the request in HubSpot. */
 
 const HUBSPOT_PORTAL_ID = "247714074";
-/* Paste the ID of the NEW "Community request" HubSpot form here. Do not reuse
-   the sitewide contact form's ID. While this is empty the form is a preview:
-   it validates, but sends nothing. */
-const HUBSPOT_FORM_ID: string = "";
+/* The "Community request" HubSpot form. Not the sitewide contact form. If this
+   is ever emptied the form becomes a preview: it validates, but sends nothing. */
+const HUBSPOT_FORM_ID: string = "8ccffd7a-12b9-46b0-a88d-f08c4517f439";
 const HUBSPOT_SUBMIT_URL = `https://api-na2.hsforms.com/submissions/v3/integration/submit/${HUBSPOT_PORTAL_ID}/${HUBSPOT_FORM_ID}`;
 
 /* Contact property internal names. The three custom ones must be created in
