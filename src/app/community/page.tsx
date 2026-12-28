@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import * as motion from "motion/react-client";
 import { CommunityRequestForm } from "@/components/community-request-form";
 import { CtaPill } from "@/components/cta-pill";
@@ -53,8 +55,39 @@ const HERO = {
   heading_line2: "with your peers.",
   description:
     "A private Slack group for business owners, CMOs and marketing leaders working out what AI really changes about growth.",
-  facts: "Free. Invite-only. Every request read by a person.",
+  facts: "Free. Invite-only. Ryan or Daniel reads every request.",
   cta: { label: "Request an Invite", href: FORM_HREF },
+};
+
+/* Photos, names, roles and bios match the About page. */
+const HOSTS = {
+  eyebrow: "Your hosts",
+  people: [
+    {
+      name: "Ryan Charles",
+      role: "Co-Founder & CEO",
+      image: "/images/ryan-charles.png",
+      bio: "Former growth lead scaling DTC and B2B brands across paid and organic. Built Omni Common to fix the fragmented agency model.",
+    },
+    {
+      name: "Daniel",
+      role: "Co-Founder",
+      image: "/images/team/member-04.png",
+      bio: "Operator and strategist with deep roots in lifecycle marketing, data systems, and omni-channel execution.",
+    },
+  ],
+  team: {
+    label: "From the team at Omni Common.",
+    link: { label: "Meet the full team", href: "/about/team/" },
+    /* Decorative strip: a few of the faces from the team page. */
+    faces: [
+      "/images/team/Abby.webp",
+      "/images/team/Joel.webp",
+      "/images/team/Maria.webp",
+      "/images/team/Max.webp",
+      "/images/team/Ale.webp",
+    ],
+  },
 };
 
 const AUDIENCE = {
@@ -143,7 +176,7 @@ const REQUEST = {
     },
     {
       title: "A person reads it",
-      body: "Someone on our team reviews every request personally.",
+      body: "Ryan or Daniel reviews every request personally.",
     },
     {
       title: "If it's a fit, we email your invite",
@@ -174,37 +207,28 @@ const RULES = {
   cta: { label: "Request an Invite", href: FORM_HREF },
 };
 
-/* Decorative circles — same treatment as the other landing pages. */
+/* Decorative circles — same treatment as the other landing pages, kept to the
+   edges and behind the host cards so they never sit on the copy. */
 const HERO_CIRCLES: FloatingCircle[] = [
   {
     color: "var(--mint)",
-    className:
-      "-left-6 top-[84px] size-16 md:-left-4 md:top-[15%] md:size-20 xl:left-[5.5%] xl:top-[17%] xl:size-[88px]",
+    className: "-right-7 top-[76px] size-16 lg:right-[2.5%] lg:top-[13%] lg:size-20",
   },
   {
     color: "var(--lime)",
-    className:
-      "hidden md:block md:-left-6 md:top-[50%] md:size-16 xl:left-[2%] xl:top-[49%] xl:size-[68px]",
+    className: "hidden lg:block lg:left-[50.5%] lg:top-[62%] lg:size-[76px]",
   },
   {
     color: "var(--teal)",
-    className:
-      "left-[10%] bottom-7 size-9 md:left-[5%] md:bottom-auto md:top-[80%] md:size-11 xl:left-[11.5%] xl:top-[74%] xl:size-[58px]",
+    className: "-left-6 -bottom-6 size-20 lg:left-[1.5%] lg:bottom-[7%] lg:size-14",
+  },
+  {
+    color: "var(--teal)",
+    className: "hidden lg:block lg:left-[47%] lg:top-[15%] lg:size-10",
   },
   {
     color: "var(--lime)",
-    className:
-      "right-[12%] top-[78px] size-9 md:right-[5%] md:top-[12%] md:size-14 xl:right-[8.5%] xl:top-[13%] xl:size-[96px]",
-  },
-  {
-    color: "var(--teal)",
-    className:
-      "hidden md:block md:-right-5 md:top-[36%] md:size-14 xl:right-[3.2%] xl:top-[38%] xl:size-[64px]",
-  },
-  {
-    color: "var(--mint)",
-    className:
-      "-right-8 -bottom-8 size-24 md:-right-6 md:bottom-auto md:top-[64%] md:size-[88px] xl:right-[6%] xl:top-[62%] xl:size-[92px]",
+    className: "hidden lg:block lg:-right-5 lg:top-[52%] lg:size-14",
   },
 ];
 
@@ -238,38 +262,106 @@ const LEAD =
 export default function CommunityPage() {
   return (
     <main>
-      {/* ── Hero ─────────────────────────────────────────────────────────── */}
+      {/* ── Hero: the pitch, with the two hosts beside it ─────────────────── */}
       <section data-theme="dark" className="relative overflow-hidden bg-(--navy)">
         <FloatingCircles circles={HERO_CIRCLES} />
 
+        {/* One column on small screens (copy, hosts, button, team). From lg the
+            two wrappers below become the left and right columns. */}
         <div
-          className={`${SECTION_X} relative z-10 flex flex-col items-center pt-40 pb-24 text-center md:pt-44 md:pb-28 lg:pt-[178px] lg:pb-[120px]`}
+          className={`${SECTION_X} relative z-10 flex flex-col gap-8 pt-32 pb-20 md:pt-40 md:pb-24 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center lg:gap-14 xl:grid-cols-[minmax(0,1fr)_540px] lg:pt-[170px] lg:pb-[120px] xl:gap-20`}
         >
-          <motion.p className={`${EYEBROW} max-w-[280px] text-lime sm:max-w-none`} {...reveal()}>
-            {HERO.eyebrow}
-          </motion.p>
+          <div className="contents lg:flex lg:flex-col lg:gap-9">
+            <div className="order-1 flex flex-col lg:order-none">
+              <motion.p className={`${EYEBROW} text-lime`} {...reveal()}>
+                {HERO.eyebrow}
+              </motion.p>
 
-          <motion.h1
-            className="mt-6 font-heading text-[clamp(2.5rem,9vw,82px)] font-extrabold leading-[0.98] tracking-tight text-white/95 md:mt-7"
-            {...reveal(0.08)}
-          >
-            {HERO.heading_line1}
-            <br />
-            <span className="text-lime">{HERO.heading_line2}</span>
-          </motion.h1>
+              <motion.h1
+                className="mt-5 font-heading text-[clamp(2.5rem,10.5vw,4.5rem)] font-extrabold leading-[0.98] tracking-tight text-white/95 md:mt-6 lg:text-[clamp(2.75rem,4.3vw,3.875rem)]"
+                {...reveal(0.08)}
+              >
+                {HERO.heading_line1}{" "}
+                <span className="block text-lime">{HERO.heading_line2}</span>
+              </motion.h1>
 
-          <motion.div className="mt-6 flex flex-col items-center gap-2 md:mt-7" {...reveal(0.16)}>
-            <p className="max-w-[640px] font-body text-base leading-[1.6] text-white/75 md:text-[17px] md:leading-[26px]">
-              {HERO.description}
-            </p>
-            <p className="max-w-[640px] font-body text-base leading-[1.4] font-bold text-white md:text-[17px]">
-              {HERO.facts}
-            </p>
-          </motion.div>
+              <motion.div className="mt-6 flex flex-col gap-2 md:mt-7" {...reveal(0.16)}>
+                <p className="max-w-[560px] font-body text-base leading-[1.6] text-white/75 md:text-[17px] md:leading-[26px]">
+                  {HERO.description}
+                </p>
+                <p className="max-w-[560px] font-body text-base leading-[1.4] font-bold text-white md:text-[17px]">
+                  {HERO.facts}
+                </p>
+              </motion.div>
+            </div>
 
-          <motion.div className="mt-9 md:mt-10" {...reveal(0.24)}>
-            <CtaPill href={HERO.cta.href} label={HERO.cta.label} />
-          </motion.div>
+            <motion.div className="order-3 lg:order-none" {...reveal(0.24)}>
+              <CtaPill href={HERO.cta.href} label={HERO.cta.label} />
+            </motion.div>
+          </div>
+
+          <div className="contents lg:flex lg:flex-col lg:gap-6">
+            <motion.div className="order-2 flex flex-col gap-3 lg:order-none lg:gap-4" {...reveal(0.12)}>
+              <p className={`${EYEBROW} text-mint`}>{HOSTS.eyebrow}</p>
+              <ul className="grid gap-3 sm:grid-cols-2 lg:gap-6">
+                {HOSTS.people.map((person, i) => (
+                  <li
+                    key={person.name}
+                    className={`flex items-center gap-4 rounded-[20px] bg-white p-4 lg:flex-col lg:items-start lg:p-5 xl:p-7 ${
+                      i === 1 ? "lg:mt-10" : ""
+                    }`}
+                  >
+                    <Image
+                      src={person.image}
+                      alt={`${person.name}, ${person.role} at Omni Common`}
+                      width={120}
+                      height={120}
+                      priority
+                      className="size-16 shrink-0 rounded-full object-cover lg:size-24 xl:size-[120px]"
+                    />
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <h2 className="font-heading text-xl leading-[1.25] font-bold tracking-[-0.01em] text-foreground lg:text-2xl">
+                        {person.name}
+                      </h2>
+                      <p className={`${EYEBROW} text-(--teal)`}>{person.role}</p>
+                      <p className="mt-3 hidden font-body text-[15px] leading-6 text-(--foreground-muted) lg:block">
+                        {person.bio}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+
+            <motion.div
+              className="order-4 flex flex-wrap items-center gap-x-4 gap-y-3 lg:order-none"
+              {...reveal(0.3)}
+            >
+              <div className="flex shrink-0" aria-hidden="true">
+                {HOSTS.team.faces.map((src, i) => (
+                  <Image
+                    key={src}
+                    src={src}
+                    alt=""
+                    width={40}
+                    height={40}
+                    className={`size-10 rounded-full object-cover ring-2 ring-(--navy) ${
+                      i > 0 ? "-ml-2.5" : ""
+                    }`}
+                  />
+                ))}
+              </div>
+              <p className="font-body text-[15px] leading-6 text-white/75">
+                {HOSTS.team.label}{" "}
+                <Link
+                  href={HOSTS.team.link.href}
+                  className="font-semibold text-white underline decoration-white/40 underline-offset-4 transition-colors duration-300 hover:decoration-white"
+                >
+                  {HOSTS.team.link.label}
+                </Link>
+              </p>
+            </motion.div>
+          </div>
         </div>
       </section>
 
