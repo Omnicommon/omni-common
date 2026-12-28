@@ -654,7 +654,11 @@ export default function OfferLanding({ offer }: { offer: Offer }) {
         theme="default"
         hideLocalNote
         hideWebsiteLink
+        formName={`offer_${offer.key}`}
+        formSource="offer_page"
         content={{
+          message_label: offer.closing.messageLabel,
+          message_placeholder: offer.closing.messagePlaceholder,
           eyebrow: offer.closing.eyebrow,
           heading: offer.closing.heading,
           heading_accent: offer.closing.headingAccent,

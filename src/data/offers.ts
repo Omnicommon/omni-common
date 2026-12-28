@@ -74,6 +74,9 @@ export type Offer = {
     heading: string;
     headingAccent: string;
     description: string;
+    /** Label and hint for the form's free-text box: what we need to start */
+    messageLabel: string;
+    messagePlaceholder: string;
   };
   /** Optional 60 to 90 second founder video. Section is hidden until set. */
   videoUrl?: string;
@@ -199,6 +202,8 @@ export const offers: Offer[] = [
       headingAccent: " AI visibility check.",
       description:
         "Send us your site and two competitors. We'll reply with the screenshots and the gaps within a week.",
+      messageLabel: "Your website and two competitors",
+      messagePlaceholder: "yoursite.com, competitor-one.com, competitor-two.com",
     },
   },
 
@@ -294,6 +299,8 @@ export const offers: Offer[] = [
       headingAccent: " for one location.",
       description:
         "Tell us the brand, how many locations you have, and which one to start with. We'll build the database within a week.",
+      messageLabel: "Your brand and locations",
+      messagePlaceholder: "Brand, how many locations, and which one to start with",
     },
   },
 
@@ -386,6 +393,8 @@ export const offers: Offer[] = [
       headingAccent: " stack map.",
       description:
         "List the marketing tools you use. We'll reply with the three workflows we'd automate first within a week.",
+      messageLabel: "Your marketing tools",
+      messagePlaceholder: "The tools you run, and what eats the most hours each week",
     },
   },
 
@@ -487,6 +496,8 @@ export const offers: Offer[] = [
       headingAccent: " 90-day plan.",
       description:
         "Tell us about your business and who runs marketing today. We'll reply with next steps for your 90-day plan.",
+      messageLabel: "Your business",
+      messagePlaceholder: "Website, who runs marketing today, and rough yearly revenue",
     },
   },
 ];
