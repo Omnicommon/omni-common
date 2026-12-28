@@ -80,6 +80,7 @@ const themes: Record<FooterTheme, FooterPalette> = {
    HubSpot form only needs to exist; its fields are filled by property name. */
 const HUBSPOT_PORTAL_ID = "247714074";
 const HUBSPOT_FORM_ID = "2c67b0d3-4b8a-4833-ac8d-49cd5d1c9e8f";
+const HUBSPOT_MESSAGE_PROPERTY = "self_reported_goal";
 const HUBSPOT_SUBMIT_URL = `https://api-na2.hsforms.com/submissions/v3/integration/submit/${HUBSPOT_PORTAL_ID}/${HUBSPOT_FORM_ID}`;
 
 function readCookie(name: string): string | undefined {
@@ -175,7 +176,8 @@ export function Footer({
         { objectTypeId: "0-1", name: "lastname", value: rest.join(" ") },
       ];
       if (!hideMessageField && message.trim()) {
-        fields.push({ objectTypeId: "0-1", name: "message", value: message.trim() });
+        // The HubSpot form's text box is the "Self Reported Goal" property.
+        fields.push({ objectTypeId: "0-1", name: HUBSPOT_MESSAGE_PROPERTY, value: message.trim() });
       }
       const hutk = readCookie("hubspotutk");
       const response = await fetch(HUBSPOT_SUBMIT_URL, {
