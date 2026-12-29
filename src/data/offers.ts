@@ -12,6 +12,17 @@
      - SEO / GEO hero: "9 AI orders a month to 276" (from Ryan's flow map)
      - AI Enablement: "80 hours down to 8" (Omni Common's own workflow)
    NumberBarn's Domain Rating of 75 was read from Ahrefs on 2026-12-23.
+
+   Page 3 of the flow map ("two outlines") added, on 2026-12-29:
+     - Fractional CMO hero: "Down 30%. Then up 69%." This is Ryan's figure.
+       The published TRIO case study, and the proof stats below, say 23% down
+       to 48% up (first half of 2025 against first half of 2026). The two
+       need to be reconciled before this page goes live.
+     - The "who we are" blocks (about): 15+ years, $1M to $20M, about 150
+       markets, the 2013 Google penalty, five companies at once. All from
+       Ryan's flow map, none from a published case study.
+     - Still to add to SEO / GEO once cleared: the campground and ghosting
+       studies.
    Claims need Ryan's sign-off before these pages go live (plan task 22,
    "Claims and privacy pass").
    ────────────────────────────────────────────────────────────────────────── */
@@ -66,6 +77,15 @@ export type Offer = {
     /** A second, shorter proof point with its own case study link */
     also?: { text: string; caseStudySlug: string; label: string };
   };
+  /** A second list block: what the work covers, as short titled lines */
+  covers?: {
+    eyebrow: string;
+    heading: string;
+    intro?: string;
+    items: { title: string; body: string }[];
+  };
+  /** Who is asking: Omni Common in a few lines */
+  about?: { eyebrow: string; heading: string; body: string };
   steps: { eyebrow: string; items: { title: string; body: string }[] };
   /** Entry offer shown by default, plus the two sprint-wide test variants */
   entry: Record<EntryKey, EntryOffer>;
@@ -77,6 +97,9 @@ export type Offer = {
     /** Label and hint for the form's free-text box: what we need to start */
     messageLabel: string;
     messagePlaceholder: string;
+    /** A second, optional question. Saved in the same HubSpot property. */
+    extraLabel?: string;
+    extraPlaceholder?: string;
   };
   /** Optional 60 to 90 second founder video. Section is hidden until set. */
   videoUrl?: string;
@@ -164,6 +187,11 @@ export const offers: Offer[] = [
       caseStudySlug: "numberbarn",
       caseStudyLabel: "Read the NumberBarn case study",
     },
+    about: {
+      eyebrow: "Who's asking",
+      heading: "We've seen search change on people before.",
+      body: "We're Omni Common, run by operators. In 2013 we were running growth at an online marketplace when Google hit us with a penalty. Traffic tanked. Orders tanked. We dug out, then nearly tripled the business in three years. Now search is changing on everybody, and we're treating AI the same way: test it, track it, do more of what works.",
+    },
     steps: {
       eyebrow: "How it works",
       items: [
@@ -204,6 +232,8 @@ export const offers: Offer[] = [
         "Send us your site and two competitors. We'll reply with the screenshots and the gaps within a week.",
       messageLabel: "Your website and two competitors",
       messagePlaceholder: "yoursite.com, competitor-one.com, competitor-two.com",
+      extraLabel: "What are you seeing in search right now?",
+      extraPlaceholder: "Up, down, weird?",
     },
   },
 
@@ -235,11 +265,35 @@ export const offers: Offer[] = [
         "Hardly anyone sees an ad. People do see you out in the neighborhood. So that is where we go.",
       moves: [
         "Show up at local stuff.",
-        "Get the email.",
+        "Get the email and the number.",
         "Give them a reason to come back.",
         "Do it again.",
       ],
-      result: "One event feeds email, social, reviews and loyalty.",
+      result: "Events get people in the first time. Email and text get them in the next time.",
+    },
+    covers: {
+      eyebrow: "What one event feeds",
+      heading: "Ours keep going on Monday.",
+      intro:
+        "Most brands do an event and then go quiet. Nobody tracks it, so nobody knows if it worked. One of ours has five jobs.",
+      items: [
+        { title: "New customers", body: "New people find you, in person." },
+        { title: "Social", body: "A week of real posts from one Saturday." },
+        { title: "Press", body: "A reason for local news to call." },
+        {
+          title: "Local SEO",
+          body: "Reviews, links and updated listings for the locations nearby.",
+        },
+        {
+          title: "Email and text",
+          body: "The big one. Every event collects the email and the number, so you can invite people back. At Lofty Coffee the text list went from 0 to about 6,000, and loyalty members visit about 4x as often as the average customer.",
+        },
+      ],
+    },
+    about: {
+      eyebrow: "Who's asking",
+      heading: "We've run growth one market at a time.",
+      body: "We're Omni Common, run by operators, 15+ years in. We used to run growth for a marketplace in about 150 markets. Now we help brands with a lot of locations own one market at a time: events, social, press, local SEO, email and text. When it works, we take it to the next one.",
     },
     problems: {
       heading: "Sound familiar?",
@@ -266,7 +320,7 @@ export const offers: Offer[] = [
       items: [
         {
           title: "Map",
-          body: "The free event database: the local events near one location, scored for fit, in your own Notion.",
+          body: "The free event database: the local events across one market, scored for fit, in your own Notion.",
         },
         {
           title: "Show up",
@@ -281,10 +335,10 @@ export const offers: Offer[] = [
     entry: {
       free: {
         label: "Start here",
-        title: "Free event database for one location",
-        body: "Pick one location. We find the local events worth showing up to, score each one for fit, and build the list in your own Notion. Free, and you keep it.",
+        title: "Free event database for one market",
+        body: "Pick one market. We find the local events worth showing up to across the whole market, score each one for fit, and build the list in your own Notion. Free, and you keep it.",
         bullets: [
-          "The local events near one of your locations",
+          "The local events across one of your markets",
           "Each one scored for fit with your brand",
           "Built in your own Notion, yours to keep",
         ],
@@ -296,11 +350,13 @@ export const offers: Offer[] = [
     closing: {
       eyebrow: "No charge, no call required",
       heading: "Get a free event database",
-      headingAccent: " for one location.",
+      headingAccent: " for one market.",
       description:
-        "Tell us the brand, how many locations you have, and which one to start with. We'll build the database within a week.",
-      messageLabel: "Your brand and locations",
-      messagePlaceholder: "Brand, how many locations, and which one to start with",
+        "Pick one market. Tell us the brand, where your locations are, and which market to start with. We'll build the database within a week.",
+      messageLabel: "Your brand and markets",
+      messagePlaceholder: "Brand, how many locations, and the markets you're in",
+      extraLabel: "Which market should we start with?",
+      extraPlaceholder: "City or metro area",
     },
   },
 
@@ -312,33 +368,64 @@ export const offers: Offer[] = [
     meta: {
       title: "AI enablement for your marketing stack",
       description:
-        "AI connected to the marketing tools you already run, so reporting, planning and tracking stop being manual. Free stack map from Omni Common.",
+        "Too many AI tools? We tell you which one fits, set it up for your whole team, and connect it to the marketing and sales tools you already run. Free stack map from Omni Common.",
     },
     hero: {
       eyebrow: "AI Enablement · Marketing operations",
-      headingLead: "We were drowning in AI tools,",
-      headingAccent: "too.",
+      headingLead: "Too many AI tools?",
+      headingAccent: "We'll pick the one that fits and set it up.",
       description:
-        "ChatGPT, Claude, Grok, Gemini, Perplexity. Every tool worked. None of them worked together. So we built one system that runs the rest, connected to the tools a marketing team already uses. Now we set it up for other teams.",
+        "ChatGPT, Claude, Grok, Gemini, and a new one every week. We were drowning in them too. So we tested, kept what worked, and hooked it into our real numbers. Tell us what you run. We'll tell you which AI fits, set it up for your whole team, and connect it to the tools you already have.",
       original: {
-        headingLead: "AI across your marketing stack,",
-        headingAccent: "actually working.",
+        headingLead: "We were drowning in AI tools,",
+        headingAccent: "too.",
       },
     },
     story: {
-      eyebrow: "Where to start",
-      heading: "What we'd hook up first.",
+      eyebrow: "How we pick",
+      heading: "Which AI fits? Three things decide it.",
       intro:
-        "AI usually pays back first on copy and paste: pulling numbers out of one tool and into another.",
-      moves: ["Reporting.", "Data pulls.", "First drafts."],
-      result: "A person still checks it.",
+        "This one's good at video. That one's good at writing. And it all changes every month. So we start with you, not the tools.",
+      moves: [
+        "What you already run. CRM, analytics, ads, email, ERP.",
+        "Who's on your team, and what they do all week.",
+        "Where customers get stuck, from the first click to the sale.",
+      ],
+      result: "You get one answer, not a list of 50 tools.",
+    },
+    covers: {
+      eyebrow: "What we set up",
+      heading: "The whole team, on the same page.",
+      intro:
+        "Ten people, ten ways of asking, ten different answers. The fix is pretty boring: write the rules down and save them where everyone can use them.",
+      items: [
+        {
+          title: "Look",
+          body: "Everything that touches your customer: marketing, sales, CRM, analytics, ERP.",
+        },
+        { title: "Pick", body: "The AI that fits the work. Might be one. Might be three." },
+        {
+          title: "Set up",
+          body: "For the whole team, not just the one person who loves this stuff.",
+        },
+        { title: "Connect", body: "Hooked into the tools you already have." },
+        {
+          title: "Build",
+          body: "Workflows, automations and agents for the work you do every week: reporting, first drafts, lead follow-up.",
+        },
+      ],
+    },
+    about: {
+      eyebrow: "Who's asking",
+      heading: "We use AI all day on real client work.",
+      body: "We're Omni Common, run by operators, 15+ years in. We run growth for five companies at once with the same size team we used to have for one, and AI is a big reason why. So we've already made most of the mistakes. A person still checks everything before it goes out.",
     },
     problems: {
       heading: "Sound familiar?",
       items: [
         "You love AI and use it every day. It's starting to feel a bit out of control.",
-        "Reporting still means exporting from five platforms and pasting into a sheet.",
-        "No one owns the wiring between your tools.",
+        "Everyone on the team uses a different tool a different way, and nobody can say which one is best.",
+        "None of it talks to your CRM, your ads or your reporting.",
       ],
     },
     proof: {
@@ -360,11 +447,11 @@ export const offers: Offer[] = [
       items: [
         {
           title: "Map",
-          body: "The free stack map: your tools, your recurring work, and the three workflows worth automating first.",
+          body: "The free stack map: what you run, which AI fits, what to keep or cancel, and the first three things to hook up.",
         },
         {
-          title: "Wire",
-          body: "We connect AI to your data and build each workflow inside the tools your team already uses. No new platform to learn.",
+          title: "Set up",
+          body: "We set the AI up for your whole team, connect it to your data, and build each workflow inside the tools you already use.",
         },
         {
           title: "Hand over",
@@ -376,11 +463,11 @@ export const offers: Offer[] = [
       free: {
         label: "Start here",
         title: "Free stack map",
-        body: "Tell us which tools you run. We send back the three workflows we would automate first and what each needs.",
+        body: "Tell us what you run. We'll tell you which AI fits and the first three things to hook up.",
         bullets: [
-          "The three workflows to automate first",
-          "What each needs: data, access and an owner",
-          "An estimate of hours saved per week",
+          "The AI that fits your team",
+          "What to keep and what to cancel",
+          "The first three things to hook up",
         ],
         cta: "Get my free stack map",
       },
@@ -392,9 +479,11 @@ export const offers: Offer[] = [
       heading: "Get your free",
       headingAccent: " stack map.",
       description:
-        "List the marketing tools you use. We'll reply with the three workflows we'd automate first within a week.",
-      messageLabel: "Your marketing tools",
-      messagePlaceholder: "The tools you run, and what eats the most hours each week",
+        "List your marketing and sales tools. We'll reply within a week with which AI fits and the first three things to hook up.",
+      messageLabel: "Your marketing and sales tools",
+      messagePlaceholder: "CRM, email, ads, analytics, and anything else that touches a customer",
+      extraLabel: "Which AI tools do you pay for?",
+      extraPlaceholder: "ChatGPT, Claude, Gemini, a note-taker...",
     },
   },
 
@@ -410,10 +499,10 @@ export const offers: Offer[] = [
     },
     hero: {
       eyebrow: "Fractional CMO · Marketing department in a box",
-      headingLead: "Down 23%. Then up 48%.",
+      headingLead: "Down 30%. Then up 69%.",
       headingAccent: "Here's the plan.",
       description:
-        "One client's orders were running 23% below the year before, with no plan to turn it around. We built one plan, and one team ran it. A year later, orders were up 48%. For owner-led businesses without a senior marketer: a fractional CMO who owns the plan, and the team to carry it out.",
+        "One client's orders were down 30%. Four dashboards, four different answers, and no plan to turn it around. We built one plan, and one team ran it. A year later, orders were up 69%. For owner-led businesses without a senior marketer: a fractional CMO who owns the plan, and the team to carry it out.",
       original: {
         headingLead: "A marketing leader,",
         headingAccent: "and the team to execute.",
@@ -458,6 +547,11 @@ export const offers: Offer[] = [
         label: "Read the RapidGarden POS case study",
       },
     },
+    about: {
+      eyebrow: "Who's asking",
+      heading: "Run by operators.",
+      body: "We're Omni Common, 15+ years in. Before this, we took an online marketplace from $1M to $20M with no outside money. Now we build the plan and run it for other companies: a fractional CMO who owns the plan and the number, and a team that does the work. Already have a marketing person? Great. We fill in around them.",
+    },
     steps: {
       eyebrow: "How it works",
       items: [
@@ -498,6 +592,8 @@ export const offers: Offer[] = [
         "Tell us about your business and who runs marketing today. We'll reply with next steps for your 90-day plan.",
       messageLabel: "Your business",
       messagePlaceholder: "Website, who runs marketing today, and rough yearly revenue",
+      extraLabel: "What are you working on right now?",
+      extraPlaceholder: "The thing that's on your mind this quarter",
     },
   },
 ];

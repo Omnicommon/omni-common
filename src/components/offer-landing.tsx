@@ -411,6 +411,82 @@ export default function OfferLanding({ offer }: { offer: Offer }) {
         </section>
       )}
 
+      {/* ── What the work covers ─────────────────────────────────────────── */}
+      {offer.covers && (
+        <section className="site-container px-6 pb-20 md:px-12 md:pb-24 lg:px-24">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] lg:gap-16">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.9, ease: EASE }}
+            >
+              <Eyebrow>{offer.covers.eyebrow}</Eyebrow>
+              <h2
+                className="mt-3 text-3xl font-bold md:text-4xl"
+                style={{
+                  fontFamily: "var(--font-archivo)",
+                  color: "var(--navy)",
+                  letterSpacing: "-0.025em",
+                  lineHeight: 1.08,
+                }}
+              >
+                {offer.covers.heading}
+              </h2>
+              {offer.covers.intro && (
+                <p
+                  className="mt-4 text-base md:text-lg"
+                  style={{
+                    fontFamily: "var(--font-encode)",
+                    color: "var(--foreground-secondary)",
+                    lineHeight: 1.6,
+                    maxWidth: "36ch",
+                  }}
+                >
+                  {offer.covers.intro}
+                </p>
+              )}
+            </motion.div>
+
+            <ul className="flex flex-col">
+              {offer.covers.items.map((item, i) => (
+                <motion.li
+                  key={item.title}
+                  className="grid gap-1 border-b py-4 first:pt-0 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-6"
+                  style={{ borderColor: "#E4DDBB" }}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.6, delay: i * 0.07, ease: EASE }}
+                >
+                  <span
+                    className="text-lg font-bold"
+                    style={{
+                      fontFamily: "var(--font-archivo)",
+                      color: "var(--navy)",
+                      letterSpacing: "-0.01em",
+                      lineHeight: 1.35,
+                    }}
+                  >
+                    {item.title}
+                  </span>
+                  <span
+                    className="text-base"
+                    style={{
+                      fontFamily: "var(--font-encode)",
+                      color: "var(--foreground-muted)",
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    {item.body}
+                  </span>
+                </motion.li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
       {/* ── Proof ────────────────────────────────────────────────────────── */}
       <section className="site-container px-6 pb-20 md:px-12 md:pb-24 lg:px-24">
         <motion.div
@@ -548,6 +624,47 @@ export default function OfferLanding({ offer }: { offer: Offer }) {
         </motion.div>
       </section>
 
+      {/* ── Who is asking ────────────────────────────────────────────────── */}
+      {offer.about && (
+        <section className="site-container px-6 pb-20 md:px-12 md:pb-24 lg:px-24">
+          <motion.div
+            className="grid gap-5 md:grid-cols-[150px_minmax(0,1fr)] md:gap-8"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.9, ease: EASE }}
+          >
+            <Eyebrow as="h2" className="md:pt-1.5">
+              {offer.about.eyebrow}
+            </Eyebrow>
+            <div>
+              <p
+                className="text-2xl font-bold md:text-3xl"
+                style={{
+                  fontFamily: "var(--font-archivo)",
+                  color: "var(--navy)",
+                  letterSpacing: "-0.02em",
+                  lineHeight: 1.15,
+                }}
+              >
+                {offer.about.heading}
+              </p>
+              <p
+                className="mt-4 text-base md:text-lg"
+                style={{
+                  fontFamily: "var(--font-encode)",
+                  color: "var(--foreground-secondary)",
+                  lineHeight: 1.65,
+                  maxWidth: "62ch",
+                }}
+              >
+                {offer.about.body}
+              </p>
+            </div>
+          </motion.div>
+        </section>
+      )}
+
       {/* ── How it works ─────────────────────────────────────────────────── */}
       <section className="site-container px-6 pb-20 md:px-12 md:pb-24 lg:px-24">
         <Eyebrow as="h2">{offer.steps.eyebrow}</Eyebrow>
@@ -659,6 +776,8 @@ export default function OfferLanding({ offer }: { offer: Offer }) {
         content={{
           message_label: offer.closing.messageLabel,
           message_placeholder: offer.closing.messagePlaceholder,
+          extra_label: offer.closing.extraLabel,
+          extra_placeholder: offer.closing.extraPlaceholder,
           eyebrow: offer.closing.eyebrow,
           heading: offer.closing.heading,
           heading_accent: offer.closing.headingAccent,

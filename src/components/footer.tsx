@@ -100,6 +100,10 @@ export type FooterContent = {
   cta_button?: string;
   message_label?: string;
   message_placeholder?: string;
+  /** A second, optional question. Shown only when a label is given, and
+      saved in the same HubSpot property as the message. */
+  extra_label?: string;
+  extra_placeholder?: string;
   local_note_bold?: string;
   local_link_text?: string;
 };
@@ -145,6 +149,7 @@ export function Footer({
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
+  const [extra, setExtra] = useState("");
   const [botField, setBotField] = useState("");
   const [status, setStatus] = useState<SubmitStatus>("idle");
   const [submitHover, setSubmitHover] = useState(false);
@@ -179,9 +184,23 @@ export function Footer({
       if (phone.trim()) {
         fields.push({ objectTypeId: "0-1", name: "phone", value: phone.trim() });
       }
+      // The HubSpot form's text box is the "Self Reported Goal" property. A
+      // second question, when a page asks one, is saved in that same property
+      // with both answers labelled, so the HubSpot form needs no new field.
+      const extraLabel = content?.extra_label;
+      const answers: string[] = [];
       if (!hideMessageField && message.trim()) {
-        // The HubSpot form's text box is the "Self Reported Goal" property.
-        fields.push({ objectTypeId: "0-1", name: HUBSPOT_MESSAGE_PROPERTY, value: message.trim() });
+        answers.push(extraLabel ? `${copy.message_label}: ${message.trim()}` : message.trim());
+      }
+      if (extraLabel && extra.trim()) {
+        answers.push(`${extraLabel} ${extra.trim()}`);
+      }
+      if (answers.length > 0) {
+        fields.push({
+          objectTypeId: "0-1",
+          name: HUBSPOT_MESSAGE_PROPERTY,
+          value: answers.join(" | "),
+        });
       }
       const hutk = readCookie("hubspotutk");
       const response = await fetch(HUBSPOT_SUBMIT_URL, {
@@ -202,6 +221,7 @@ export function Footer({
       setEmail("");
       setPhone("");
       setMessage("");
+      setExtra("");
       if (typeof window !== "undefined" && typeof window.gtag === "function") {
         window.gtag("event", "generate_lead", { form_name: formName, source: formSource });
       }
@@ -408,6 +428,17 @@ export function Footer({
                   value={message}
                   onChange={setMessage}
                   textarea
+                />
+              )}
+              {content?.extra_label && (
+                <FormField
+                  palette={palette}
+                  id="footer-extra"
+                  name="extra"
+                  label={content.extra_label}
+                  placeholder={content.extra_placeholder ?? ""}
+                  value={extra}
+                  onChange={setExtra}
                 />
               )}
 
